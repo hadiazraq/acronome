@@ -14,26 +14,52 @@ A native macOS and iPhone app for students and researchers who keep running into
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
 </p>
 
-<p align="center"><img src="docs/quick-panel.png" width="720" alt="Acronome quick panel looking up VTA"></p>
-
 ## Why
 
 Biomedical papers are dense with abbreviations, and many are ambiguous: *PD* is Parkinson's disease to a neurologist, probing depth to a dentist and postnatal day to a developmental biologist. General dictionaries don't know them, and searching each one breaks your reading. Acronome answers in the place you're already working, ranks the meanings by how often each is used in the literature, and tells you which ones are checked and which are guesses.
 
-## Features
+## Showcase
 
-- **Quick panel from anywhere.** Press **⌃⌥Space**, type or paste an abbreviation, and press **↩** to copy its full form. If you've just copied the abbreviation, it is looked up straight away. The panel can be resized, and it remembers its size and position.
-- **Every meaning, ranked.** About 62,000 entries from three layers (below), each labelled by source. The MEDLINE count shows how common each meaning is.
-- **Expand Text.** Paste an abstract or a methods section and every abbreviation is highlighted. Meanings the text defines itself, such as "long-term potentiation (LTP)", are found automatically, and the others are chosen from context. You can export a glossary, or the text with each abbreviation spelled out at first use (APA style).
-- **Term → abbreviation**, in English or German ("Blut-Hirn-Schranke" → BBB).
-- **AI assistance** *(optional, Claude or Gemini)*: a short, referenced note on any meaning, and suggested meanings for abbreviations that aren't in the database, which you can save. Choose Claude (Claude Code or an API key) or Google Gemini (an AI Studio key).
-- **On your iPhone too.** The same database and your own entries, with lookup, Expand Text, flashcards and the gene nomenclature helper, in a native SwiftUI app (see [Install](#install)).
-- **Flashcards** with spaced repetition (Leitner boxes), **your own entries**, and a **gene nomenclature** helper (human *BDNF* vs. mouse *Bdnf*, HGVS notation).
-- Native SwiftUI/AppKit following Apple's Human Interface Guidelines: one teal accent, solid cards for content, floating glass icons in the title bar for navigation (the selected section shows its name, the others on hover), light and dark mode, and Liquid Glass on macOS 26 and later.
+### On the Mac
 
-<p align="center"><img src="docs/lookup.png" width="49%" alt="Look Up window"> <img src="docs/expand-text.png" width="49%" alt="Expand Text"></p>
+<p align="center"><img src="docs/quick-panel.png" width="720" alt="Acronome quick panel looking up VTA"></p>
 
-<p align="center"><img src="docs/iphone-lookup.png" width="24%" alt="Acronome on iPhone: Lookup"> <img src="docs/iphone-expand.png" width="24%" alt="Acronome on iPhone: Expand Text"> <img src="docs/iphone-cards.png" width="24%" alt="Acronome on iPhone: flashcards"></p>
+**Quick panel, from anywhere.** Press **⌃⌥Space**, type or paste an abbreviation and press **↩** to copy its full form. If you have just copied the abbreviation, it is looked up straight away. The panel can be resized and remembers its size and position.
+
+<br>
+
+<p align="center"><img src="docs/lookup.png" width="720" alt="Look Up window showing the 28 meanings of PD"></p>
+
+**Every meaning, ranked.** About 62,000 entries from three layers (see [Data](#data)), each labelled by source. *PD* alone has 28 meanings, listed with how often each is used in the literature, German terms and links to MeSH and PubMed. Search by term too, in English or German ("Blut-Hirn-Schranke" → BBB).
+
+<br>
+
+<p align="center"><img src="docs/expand-text.png" width="720" alt="Expand Text highlighting abbreviations in an abstract, with a glossary"></p>
+
+**Expand Text.** Paste an abstract or a methods section and every abbreviation is highlighted. Meanings the text defines itself, such as "long-term potentiation (LTP)", are found automatically, and the others are chosen from context. Export a glossary, or the text with each abbreviation spelled out at first use (APA style).
+
+### On the iPhone
+
+The same database and your own entries in a native SwiftUI app.
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="docs/iphone-lookup.png" alt="iPhone Lookup showing the meanings of PD"></td>
+<td width="33%" align="center"><img src="docs/iphone-expand.png" alt="iPhone Expand Text"></td>
+<td width="33%" align="center"><img src="docs/iphone-cards.png" alt="iPhone flashcards"></td>
+</tr>
+<tr>
+<td valign="top"><b>Lookup.</b> Search an abbreviation or a term, filter by field, and open any meaning for its definition, sources and German term.</td>
+<td valign="top"><b>Expand.</b> Paste a paragraph and get a glossary of its abbreviations, with a menu to change a meaning and one tap to add it to your flashcards.</td>
+<td valign="top"><b>Cards.</b> Flashcards with spaced repetition (Leitner boxes): reveal the answer, then grade it Again, Hard, Good or Easy.</td>
+</tr>
+</table>
+
+### Also in both apps
+
+- **Optional AI assistance (Claude or Gemini):** a short, referenced note on any meaning, and suggested meanings for abbreviations that aren't in the database, which you can save. See [AI assistants](#ai-assistants-optional).
+- **Your own entries**, with backup import and export, and a **gene nomenclature** helper (human *BDNF* vs. mouse *Bdnf*, HGVS notation).
+- Native SwiftUI following Apple's Human Interface Guidelines: one teal accent, solid cards for content, light and dark mode, and Liquid Glass on macOS 26 and iOS 26 and later. On the Mac, floating glass icons in the title bar switch sections: the selected one shows its name, the others on hover.
 
 ## Install
 
