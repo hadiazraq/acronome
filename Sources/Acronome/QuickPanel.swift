@@ -334,6 +334,7 @@ struct QuickView: View {
         .frame(minWidth: 460, maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
         .ignoresSafeArea()   // no empty title-bar strip above the search field
         .background { PanelBackground() }
+        .tint(Theme.accent)
     }
 
     @ViewBuilder private var content: some View {
@@ -458,12 +459,12 @@ struct QuickView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) {
                     KeyHint(keys: "↩", label: "Copy")
-                    KeyHint(keys: "⌘E", label: "Ask Claude")
+                    KeyHint(keys: "⌘E", label: "Ask \(ClaudeService.assistantName)")
                     KeyHint(keys: "⌘↩", label: "Show in Acronome")
                 }
                 HStack(spacing: 16) {
                     KeyHint(keys: "↩", label: "Copy")
-                    KeyHint(keys: "⌘E", label: "Ask Claude")
+                    KeyHint(keys: "⌘E", label: "Ask \(ClaudeService.assistantName)")
                 }
                 KeyHint(keys: "↩", label: "Copy")
                 Color.clear.frame(width: 0, height: 0)
@@ -496,7 +497,7 @@ private struct ResultRow: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(selected ? Color.accentColor : Color.clear,
+        .background(selected ? Theme.accent : Color.clear,
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .contentShape(Rectangle())
     }

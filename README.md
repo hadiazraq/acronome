@@ -5,10 +5,11 @@
 <h1 align="center">Acronome</h1>
 
 <p align="center"><b>The abbreviations of the life sciences, one shortcut away.</b><br>
-A native macOS app for students and researchers who keep running into <i>LTP</i>, <i>NMDAR</i>, <i>RT-qPCR</i> and <i>PD</i> (all 28 meanings of it) while reading papers.</p>
+A native macOS and iPhone app for students and researchers who keep running into <i>LTP</i>, <i>NMDAR</i>, <i>RT-qPCR</i> and <i>PD</i> (all 28 meanings of it) while reading papers.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/iOS-17%2B-black" alt="iOS 17+">
   <img src="https://img.shields.io/badge/Swift-5.9%2B-orange" alt="Swift 5.9+">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
 </p>
@@ -25,13 +26,16 @@ Biomedical papers are dense with abbreviations, and many are ambiguous: *PD* is 
 - **Every meaning, ranked.** About 62,000 entries from three layers (below), each labelled by source. The MEDLINE count shows how common each meaning is.
 - **Expand Text.** Paste an abstract or a methods section and every abbreviation is highlighted. Meanings the text defines itself, such as "long-term potentiation (LTP)", are found automatically, and the others are chosen from context. You can export a glossary, or the text with each abbreviation spelled out at first use (APA style).
 - **Term → abbreviation**, in English or German ("Blut-Hirn-Schranke" → BBB).
-- **Explain with Claude** *(optional)*: a short, referenced note on any meaning. **Ask Claude** suggests meanings for abbreviations that aren't in the database, and you can save them.
+- **AI assistance** *(optional, Claude or Gemini)*: a short, referenced note on any meaning, and suggested meanings for abbreviations that aren't in the database, which you can save. Choose Claude (Claude Code or an API key) or Google Gemini (an AI Studio key).
+- **On your iPhone too.** The same database and your own entries, with lookup, Expand Text, flashcards and the gene nomenclature helper, in a native SwiftUI app (see [Install](#install)).
 - **Flashcards** with spaced repetition (Leitner boxes), **your own entries**, and a **gene nomenclature** helper (human *BDNF* vs. mouse *Bdnf*, HGVS notation).
-- Native SwiftUI/AppKit following Apple's Human Interface Guidelines: system controls, light and dark mode, and Liquid Glass on macOS 26 and later.
+- Native SwiftUI/AppKit following Apple's Human Interface Guidelines: one teal accent, solid cards for content, floating glass icons in the title bar for navigation (the selected section shows its name, the others on hover), light and dark mode, and Liquid Glass on macOS 26 and later.
 
 <p align="center"><img src="docs/lookup.png" width="49%" alt="Look Up window"> <img src="docs/expand-text.png" width="49%" alt="Expand Text"></p>
 
 ## Install
+
+### Mac
 
 Acronome is distributed as source. It builds in about a minute and has no third-party dependencies.
 
@@ -58,6 +62,18 @@ Builds made on your own Mac open without Gatekeeper warnings.
 | `BUNDLE_ID=com.you.acronome ./build.sh` | Use your own bundle identifier |
 | `swift run` | Run from source during development |
 
+### iPhone
+
+The iPhone app is also built from source, with your own free Apple ID (a *Personal Team* in Xcode). Requires iOS 17 or later, Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+
+```bash
+cd iOS
+xcodegen generate        # creates Acronome.xcodeproj
+open Acronome.xcodeproj  # choose your Team under Signing & Capabilities, select your iPhone, press Run
+```
+
+Free-account builds expire after 7 days and must be reinstalled. On first launch, trust the developer under **Settings → General → VPN & Device Management**. The MEDLINE layer must be built first (`./build.sh` on the Mac, or `python3 scripts/fetch_data.py`); without it the iPhone app has about 28,000 entries. Claude Code isn't available on iOS, so AI assistance there uses an API key.
+
 ## Use
 
 | Where | Keys |
@@ -67,18 +83,19 @@ Builds made on your own Mac open without Gatekeeper warnings.
 | Main window | ⌘0 opens it · ⇧⌘L opens the quick panel · ⌘↩ expands the text in Expand Text |
 | Flashcards | Space shows the answer · 1–4 grade it |
 
-The menu-bar icon and **Settings** (⌘,) cover the shortcut, automatic clipboard lookup, open at login and the Claude connection.
+The menu-bar icon and **Settings** (⌘,) cover the shortcut, automatic clipboard lookup, open at login and the AI assistant connection.
 
-## Claude (optional)
+## AI assistants (optional)
 
-Acronome works fully offline without it. To turn on **Explain with Claude** and **Ask Claude**, open **Settings → Claude** and choose a connection:
+Acronome works fully offline without them. To turn on **Explain** and **Ask**, open **Settings → AI assistant** and choose a provider:
 
-- **Claude Code**, using your Claude plan. Install [Claude Code](https://docs.claude.com/en/docs/claude-code) and log in once by running `claude` in Terminal. Acronome calls it in print mode with tools, MCP servers and settings disabled.
-- **Anthropic API key.** Paste a key from the [Claude Console](https://console.anthropic.com). It is stored in your macOS Keychain and sent only to `api.anthropic.com`.
+- **Claude Code** (Mac only), using your Claude plan. Install [Claude Code](https://docs.claude.com/en/docs/claude-code) and log in once by running `claude` in Terminal. Acronome calls it in print mode with tools, MCP servers and settings disabled.
+- **Anthropic API key.** Paste a key from the [Claude Console](https://console.anthropic.com). It is stored in your Keychain and sent only to `api.anthropic.com`.
+- **Google Gemini API key.** Paste a key from [Google AI Studio](https://aistudio.google.com). It is stored in your Keychain and sent only to `generativelanguage.googleapis.com`. Pick one of the listed models or enter any model ID.
 
-Press **Test Connection** to check it works. Claude is called only when you click or press ⌘E.
+Press **Test Connection** to check it works. The assistant is called only when you click (or press ⌘E on the Mac).
 
-> **⚠️ Claude's answers are generated, not checked.** Acronome labels them "not verified". Check facts against primary sources, and open every reference and DOI before you cite it. Explanations are stored on your Mac in `~/Library/Application Support/Acronome/ai-notes.json`.
+> **⚠️ AI answers are generated, not checked.** Acronome labels them "not verified". Check facts against primary sources, and open every reference and DOI before you cite it. Explanations are stored on your device (on the Mac in `~/Library/Application Support/Acronome/ai-notes.json`).
 
 ## Data
 
@@ -103,7 +120,10 @@ Refresh the gene layer with `python3 scripts/fetch_data.py --hgnc`.
 | `QuickPanel.swift` | Non-activating floating `NSPanel`, so typing works without leaving your current app |
 | `Library.swift` | Loading, indexing, normalisation and search. `TNF-α`, `TNFa` and `tnf alpha` all match; spelling variants of one meaning are merged |
 | `Expander.swift` | Expand Text: the Schwartz & Hearst (2003) algorithm for in-text definitions, then context-based disambiguation |
-| `Claude.swift` | Optional Claude integration (Claude Code CLI or Messages API), prompts and views |
+| `ClaudeCore.swift` | Shared AI layer for Mac and iPhone: providers (Claude Code CLI, Anthropic API, Gemini API), prompts, Keychain storage |
+| `Claude.swift` | Mac views for the AI features and provider settings |
+| `Theme.swift` | Shared look: accent colour, card surfaces, glass chrome |
+| `iOS/` | The iPhone app (XcodeGen project; shares `Library`, `UserStore`, `Expander` and `ClaudeCore` with the Mac app) |
 | `UserStore.swift` | Your entries, flashcards and history, stored in `~/Library/Application Support/Acronome/` |
 
 **Ranking:** hand-checked and your own entries come first, then human genes, then MEDLINE meanings by frequency. The frequency shows how common a meaning is, not which one your paper means; the context decides that.

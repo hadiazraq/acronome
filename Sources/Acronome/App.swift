@@ -78,6 +78,10 @@ final class AppModel: ObservableObject {
             controller.sizingOptions = []
             let window = NSWindow(contentViewController: controller)
             window.title = "Acronome"
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.isMovableByWindowBackground = true
+            window.styleMask.insert(.fullSizeContentView)
             window.setContentSize(NSSize(width: 1040, height: 700))
             window.minSize = NSSize(width: 760, height: 480)
             window.isReleasedWhenClosed = false

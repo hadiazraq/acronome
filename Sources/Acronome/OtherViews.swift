@@ -40,7 +40,6 @@ struct CardsView: View {
             if mode == 0 { study } else { deck }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle("Flashcards")
     }
 
     private func addRandom(_ field: String?) {
@@ -99,12 +98,12 @@ struct CardsView: View {
             if termFirst {
                 Text(c.l).font(.title.weight(.semibold)).multilineTextAlignment(.center)
             } else {
-                Text(c.a).font(.system(size: 44, weight: .semibold, design: .monospaced)).foregroundStyle(.tint)
+                Text(c.a).font(Theme.display(52)).foregroundStyle(Theme.accent)
             }
             if flipped {
                 Divider().frame(width: 80)
                 if termFirst {
-                    Text(c.a).font(.system(size: 32, weight: .semibold, design: .monospaced)).foregroundStyle(.tint)
+                    Text(c.a).font(Theme.display(36)).foregroundStyle(Theme.accent)
                 } else {
                     Text(c.l).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
                 }
@@ -118,8 +117,8 @@ struct CardsView: View {
         .padding(32)
         .frame(width: 520)
         .frame(minHeight: 240)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.separator))
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.primary.opacity(0.07)))
         .contentShape(Rectangle())
     }
 
@@ -168,7 +167,7 @@ private struct Stat: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text("\(value)").font(.title2.weight(.semibold)).monospacedDigit()
+            Text("\(value)").font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit()
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -229,7 +228,6 @@ struct MineView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle("My Entries")
         .sheet(item: $editing) { m in
             MineEditor(draft: m, isNew: !store.mine.contains { $0.id == m.id }) { saved, addCard in
                 store.upsertMine(saved, addCard: addCard)
@@ -442,7 +440,6 @@ struct NomenclatureView: View {
             .padding(24)
             .frame(maxWidth: 900, alignment: .leading)
         }
-        .navigationTitle("Gene Nomenclature")
     }
 
     @ViewBuilder private func hgncStatus(_ U: String) -> some View {
@@ -500,7 +497,7 @@ struct SourcesView: View {
                 Text("How Expand Text works").font(.headline).padding(.top, 6)
                 Text("Abbreviations your text defines itself, such as “long-term potentiation (LTP)”, are found first and always win. For the rest, the meaning is pre-selected from the other abbreviations and words in the text; you can change it in the glossary. Gene symbols are only matched with exact capitalisation.")
                 Text("About").font(.headline).padding(.top, 6)
-                Text("Acronome was created by Hadi Azraq and is open source under the MIT License. The MEDLINE layer (ADAM) is GPL-licensed data that is downloaded separately and not part of the app’s source. Answers from Claude are generated, not checked.")
+                Text("Acronome was created by Hadi Azraq and is open source under the MIT License. The MEDLINE layer (ADAM) is GPL-licensed data that is downloaded separately and not part of the app’s source. Answers from AI assistants (Claude, Gemini) are generated, not checked.")
                 Text("References").font(.headline).padding(.top, 6)
                 ForEach(refs) { r in
                     VStack(alignment: .leading, spacing: 2) {
@@ -513,7 +510,6 @@ struct SourcesView: View {
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .navigationTitle("Sources")
     }
 
     private func source(_ title: String, count: Int, text: String) -> some View {

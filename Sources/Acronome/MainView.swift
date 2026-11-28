@@ -13,23 +13,124 @@ struct MainView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: Binding(get: { model.section }, set: { if let v = $0 { model.section = v } })) {
-                ForEach(AppSection.allCases) { s in
-                    Label(s.title, systemImage: s.symbol).tag(s)
+        // The title bar is transparent and the content runs under it, so the pills sit in the title-bar strip.
+        VStack(spacing: 0) {
+            SectionBar()
+            detail
+        }
+        .ignoresSafeArea(.container, edges: .top)
+        .tint(Theme.accent)
+    }
+
+    @ViewBuilder private var detail: some View {
+        switch model.section {
+        case .lookup: LookupView()
+        case .reverse: ReverseView()
+        case .expand: ExpandView()
+        case .cards: CardsView()
+        case .mine: MineView()
+        case .nomenclature: NomenclatureView()
+        case .sources: SourcesView()
+        }
+    }
+}
+
+/// Section switcher: three floating glass pills of icons. The icon under the pointer widens to show its name.
+@MainActor
+struct SectionBar: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var store: UserStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered: AppSection?
+
+    private let groups: [[AppSection]] = [[.lookup, .reverse, .expand], [.cards], [.mine, .nomenclature, .sources]]
+
+    var body: some View {
+        bar
+            .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: hovered)
+            .frame(maxWidth: .infinity)
+            .frame(height: 30)
+            .padding(.bottom, 8)
+            .barBeforeGlass()
+    }
+
+    @ViewBuilder private var bar: some View {
+        if #available(macOS 26.0, *) {
+            GlassEffectContainer(spacing: 10) { pills }
+        } else {
+            pills
+        }
+    }
+
+    private var pills: some View {
+        HStack(spacing: 10) {
+            ForEach(groups.indices, id: \.self) { g in
+                HStack(spacing: 2) {
+                    ForEach(groups[g]) { s in item(s) }
+                }
+                .padding(3)
+                .pillBackground()
+            }
+        }
+    }
+
+    private func item(_ s: AppSection) -> some View {
+        let selected = model.section == s
+        let expanded = hovered == s
+        let showsLabel = expanded || selected   // the current section is always named; the others on hover
+        let index = (AppSection.allCases.firstIndex(of: s) ?? 0) + 1
+        return Button { model.section = s } label: {
+            HStack(spacing: 7) {
+                Image(systemName: s.symbol)
+                    .font(.system(size: 15, weight: .medium))
+                    .frame(width: 22, height: 22)
+                if showsLabel {
+                    Text(s.title)
+                        .font(.callout.weight(.medium))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .transition(.opacity)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
-        } detail: {
-            switch model.section {
-            case .lookup: LookupView()
-            case .reverse: ReverseView()
-            case .expand: ExpandView()
-            case .cards: CardsView()
-            case .mine: MineView()
-            case .nomenclature: NomenclatureView()
-            case .sources: SourcesView()
+            .padding(.horizontal, 9)
+            .frame(height: 24)
+            .foregroundStyle(selected ? Color.white : Color.primary)
+            .background {
+                Capsule().fill(selected ? AnyShapeStyle(Theme.accent)
+                               : expanded ? AnyShapeStyle(Color.primary.opacity(0.08)) : AnyShapeStyle(Color.clear))
             }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { inside in
+            if inside { hovered = s } else if hovered == s { hovered = nil }
+        }
+        .overlay(alignment: .topTrailing) {
+            if s == .cards, store.dueIDs.count > 0 {
+                Text("\(store.dueIDs.count)")
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 5)
+                    .frame(minWidth: 16, minHeight: 16)
+                    .background(Color.red, in: Capsule())
+                    .offset(x: 4, y: -4)
+                    .allowsHitTesting(false)
+            }
+        }
+        .keyboardShortcut(KeyEquivalent(Character("\(index)")), modifiers: .command)
+        .help("\(s.title)  ⌘\(index)")
+        .accessibilityLabel(s.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private extension View {
+    @ViewBuilder func pillBackground() -> some View {
+        if #available(macOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule())
+        } else {
+            self.background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
         }
     }
 }
@@ -44,8 +145,10 @@ struct SearchField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .font(.title3)
+                .foregroundStyle(.secondary)
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
                 .font(.title3)
@@ -56,16 +159,28 @@ struct SearchField: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(.tertiary)
                     .help("Clear")
+                    .accessibilityLabel("Clear")
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
-        .background(.quaternary.opacity(0.7), in: Capsule())
+        .padding(.horizontal, 16)
+        .frame(height: 42)
+        .floatingCapsule()
         .onAppear { focused = true }
     }
 }
 
-/// Full description of one meaning; used in the quick panel and the main list.
+/// The reading column used by every screen: search bar and results share one width.
+struct Column<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24)
+    }
+}
+
+/// Description of one meaning. `compact` is the quick panel / sheet version with its own header, links and actions.
 @MainActor
 struct EntryDetail: View {
     let entry: Entry
@@ -73,17 +188,26 @@ struct EntryDetail: View {
     @EnvironmentObject private var library: Library
     @EnvironmentObject private var store: UserStore
 
+    private var fields: [String] { entry.fields.filter { $0 != "gen_bio" }.map(fieldName) }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             if compact {
                 Text(entry.abbr)
-                    .font(.system(size: 30, weight: .semibold, design: .monospaced))
+                    .font(Theme.display(34))
+                    .foregroundStyle(Theme.accent)
                     .textSelection(.enabled)
             }
             Text(entry.long)
-                .font(compact ? .title3.weight(.semibold) : .headline)
+                .font(compact ? .title2.weight(.semibold) : .title3.weight(.semibold))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
+            if compact || !fields.isEmpty {
+                FlowLayout(spacing: 6) {
+                    if compact { SourceBadge(entry: entry) }
+                    ForEach(fields, id: \.self) { FieldChip(text: $0) }
+                }
+            }
             if let g = entry.geneSummary {
                 Text(g).foregroundStyle(.secondary)
                 Text("Gene \(Text(entry.abbr).italic()) · protein \(entry.abbr) · mouse \(Text(mouseCase(entry.abbr)).italic())")
@@ -97,7 +221,14 @@ struct EntryDetail: View {
                 Text(entry.definition).fixedSize(horizontal: false, vertical: true)
             }
             if !entry.german.isEmpty {
-                Text("German  ").foregroundStyle(.secondary) + Text(entry.german)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("DE")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    Text(entry.german)
+                }
             }
             if !entry.note.isEmpty {
                 Text("Source: \(entry.note)").font(.callout).foregroundStyle(.secondary)
@@ -106,8 +237,11 @@ struct EntryDetail: View {
             if entry.source == .adam, !variants.isEmpty {
                 Text("Also written \(variants.joined(separator: ", "))").font(.callout).foregroundStyle(.secondary)
             }
-            MetaLine(entry: entry)
+            if entry.count > 0 {
+                ShareBar(share: library.share(entry), count: entry.count, abbr: entry.abbr)
+            }
             if compact {
+                LinkRow(entry: entry).padding(.top, 2)
                 HStack {
                     Button("Copy Full Form") { copyToPasteboard(entry.long) }
                     Button(store.hasCard(entry.id) ? "Remove from Flashcards" : "Add to Flashcards") {
@@ -115,7 +249,6 @@ struct EntryDetail: View {
                     }
                 }
                 .controlSize(.small)
-                .padding(.top, 4)
             }
         }
     }
@@ -126,81 +259,60 @@ func mouseCase(_ s: String) -> String {
     return String(f) + s.dropFirst().lowercased()
 }
 
-@MainActor
-struct MetaLine: View {
+struct LinkRow: View {
     let entry: Entry
-    @EnvironmentObject private var library: Library
-
-    private var summary: String {
-        var parts: [String] = [entry.aiGenerated ? "Claude · not verified" : entry.source.label]
-        parts += entry.fields.filter { $0 != "gen_bio" }.map(fieldName)
-        if entry.count > 0 {
-            let pct = Int((library.share(entry) * 100).rounded())
-            parts.append("\(entry.count.formatted())× in MEDLINE (\(pct) %)")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    private var links: some View {
-        HStack(spacing: 10) {
+    var body: some View {
+        HStack(spacing: 14) {
             if let u = Links.hgnc(entry) { Link("HGNC", destination: u) }
             if let u = Links.ncbiGene(entry) { Link("NCBI Gene", destination: u) }
             if entry.gene == nil, let u = Links.mesh(entry) { Link("MeSH", destination: u) }
             if let u = Links.pubmed(entry) { Link("PubMed", destination: u) }
         }
+        .font(.callout)
+        .foregroundStyle(Theme.accent)
         .fixedSize()
-    }
-
-    var body: some View {
-        // One line when it fits; otherwise the links move under the details instead of truncating them.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                Text(summary).lineLimit(1).fixedSize()
-                Spacer(minLength: 8)
-                links
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(summary).fixedSize(horizontal: false, vertical: true)
-                links
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .help(entry.count > 0 ? "MEDLINE count: how often this meaning was defined in abstracts, and its share of all meanings of \(entry.abbr)" : "")
     }
 }
 
 @MainActor
 struct EntryRow: View {
     let entry: Entry
+    var showAbbr = true
     @EnvironmentObject private var store: UserStore
     @EnvironmentObject private var claude: ClaudeService
     @State private var explaining = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(entry.abbr)
-                .font(.system(.title3, design: .monospaced).weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(minWidth: 80, alignment: .leading)
-                .textSelection(.enabled)
-            EntryDetail(entry: entry)
-            Button { explaining = true } label: {
-                Image(systemName: store.aiNotes[entry.id] == nil ? "sparkles" : "sparkles.rectangle.stack")
+        VStack(alignment: .leading, spacing: 12) {
+            if showAbbr {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(entry.abbr)
+                        .font(Theme.display(22))
+                        .foregroundStyle(Theme.accent)
+                        .textSelection(.enabled)
+                    Spacer(minLength: 8)
+                    SourceBadge(entry: entry)
+                }
             }
-            .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
-            .help(store.aiNotes[entry.id] == nil ? "Explain with Claude" : "Show Claude’s explanation")
-            .accessibilityLabel("Explain with Claude")
-            Button { store.toggleCard(entry) } label: {
-                Image(systemName: store.hasCard(entry.id) ? "star.fill" : "star")
+            HStack(alignment: .top, spacing: 12) {
+                EntryDetail(entry: entry)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !showAbbr { SourceBadge(entry: entry) }
             }
-            .buttonStyle(.borderless)
-            .foregroundStyle(store.hasCard(entry.id) ? Color.yellow : Color.secondary)
-            .help(store.hasCard(entry.id) ? "Remove from Flashcards" : "Add to Flashcards")
-            .accessibilityLabel(store.hasCard(entry.id) ? "Remove from Flashcards" : "Add to Flashcards")
+            HStack(spacing: 4) {
+                LinkRow(entry: entry)
+                Spacer(minLength: 8)
+                iconButton(store.aiNotes[entry.id] == nil ? "sparkles" : "sparkles.rectangle.stack",
+                           help: store.aiNotes[entry.id] == nil ? "Explain with \(ClaudeService.assistantName)" : "Show the explanation") {
+                    explaining = true
+                }
+                iconButton("doc.on.doc", help: "Copy Full Form") { copyToPasteboard(entry.long) }
+                iconButton(store.hasCard(entry.id) ? "star.fill" : "star",
+                           help: store.hasCard(entry.id) ? "Remove from Flashcards" : "Add to Flashcards",
+                           tinted: store.hasCard(entry.id)) { store.toggleCard(entry) }
+            }
         }
-        .padding(.vertical, 6)
+        .cardSurface()
         .sheet(isPresented: $explaining) {
             ExplainSheet(entry: entry)
                 .environmentObject(store)
@@ -208,7 +320,7 @@ struct EntryRow: View {
                 .onAppear { if store.aiNotes[entry.id] == nil { claude.explain(entry) } }
         }
         .contextMenu {
-            Button("Explain with Claude…") { explaining = true }
+            Button("Explain with \(ClaudeService.assistantName)…") { explaining = true }
             Divider()
             Button("Copy Full Form") { copyToPasteboard(entry.long) }
             Button("Copy “\(entry.long) (\(entry.abbr))”") { copyToPasteboard("\(entry.long) (\(entry.abbr))") }
@@ -217,23 +329,41 @@ struct EntryRow: View {
             if let u = Links.pubmed(entry) { Link("Search PubMed", destination: u) }
         }
     }
+
+    private func iconButton(_ symbol: String, help: String, tinted: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body)
+                .frame(width: 30, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(tinted ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary))
+        .help(help)
+        .accessibilityLabel(help)
+    }
 }
 
-/// Wrapping row of suggestion buttons.
+/// Wrapping row of suggestion chips.
 @MainActor
 struct SuggestionGrid: View {
     let items: [String]
     let action: (String) -> Void
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 6)], alignment: .leading, spacing: 6) {
+        FlowLayout(spacing: 8) {
             ForEach(items, id: \.self) { s in
-                Button(s) { action(s) }
-                    .font(.system(.callout, design: .monospaced))
+                Button { action(s) } label: {
+                    Text(s)
+                        .font(.system(.callout, design: .monospaced))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(.quaternary.opacity(0.7), in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
     }
 }
 
@@ -250,19 +380,23 @@ struct LookupView: View {
     private var query: String { model.lookupQuery.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                SearchField(text: $model.lookupQuery, prompt: "Abbreviation — e.g. LTP, TNF-α, CA1, RQA") {
-                    if !library.search(query).isEmpty { store.pushRecent(query) }
-                }
-                filterMenu
-            }
-            .padding(16)
-            Divider()
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        ScrollView {
+            Column { content }
+                .padding(.bottom, 32)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle("Look Up")
+        .softTopEdge()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Column {
+                HStack(spacing: 10) {
+                    SearchField(text: $model.lookupQuery, prompt: "Abbreviation — e.g. LTP, TNF-α, CA1, RQA") {
+                        if !library.search(query).isEmpty { store.pushRecent(query) }
+                    }
+                    filterMenu
+                }
+                .padding(.vertical, 10)
+            }
+            .barBeforeGlass()
+        }
     }
 
     private var filterMenu: some View {
@@ -285,6 +419,7 @@ struct LookupView: View {
         } label: {
             Image(systemName: fields.isEmpty && sources.count == Source.allCases.count
                   ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                .font(.title2)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -294,59 +429,108 @@ struct LookupView: View {
 
     @ViewBuilder private var content: some View {
         if !library.isLoaded {
-            ProgressView("Loading abbreviations…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            ProgressView("Loading abbreviations…").frame(maxWidth: .infinity, minHeight: 300)
         } else if query.isEmpty {
-            ContentUnavailableView {
-                Label("Look Up an Abbreviation", systemImage: "magnifyingglass")
-            } description: {
-                Text("Case, hyphens and Greek letters are ignored: tnfa, TNF-α and TNF alpha all find the same entry.")
-            } actions: {
-                if !store.recent.isEmpty {
-                    SuggestionGrid(items: Array(store.recent.prefix(8))) { model.lookupQuery = $0 }
-                        .frame(maxWidth: 480)
-                }
-            }
+            welcome
         } else {
             let hits = library.search(query, sources: sources, fields: fields)
-            if hits.isEmpty {
-                ContentUnavailableView {
-                    Label("No Match for “\(query)”", systemImage: "questionmark.circle")
-                } description: {
-                    Text(library.fuzzy(query).isEmpty ? "Try the full term instead, or add it to your entries."
-                                                       : "Did you mean one of these?")
-                } actions: {
-                    VStack(spacing: 12) {
-                        SuggestionGrid(items: library.fuzzy(query)) { model.lookupQuery = $0 }
-                            .frame(maxWidth: 480)
-                        AskClaudeView(abbr: query)
-                        HStack {
-                            Button("Search as a Full Term") {
-                                model.reverseQuery = query
-                                model.section = .reverse
-                            }
-                            Button("Add to My Entries…") {
-                                model.newEntryAbbr = query
-                                model.section = .mine
-                            }
-                        }
-                    }
+            if hits.isEmpty { noMatch } else { results(hits) }
+        }
+    }
+
+    private var welcome: some View {
+        VStack(spacing: 30) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 88, height: 88)
+                .accessibilityHidden(true)
+            VStack(spacing: 6) {
+                Text("Acronome").font(Theme.display(38))
+                Text("Every meaning of an abbreviation, ranked by how often it is used.")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            chipSection("Try", ["LTP", "TNF-α", "CA1", "RQA", "PD", "VTA", "BDNF", "fMRI"])
+            if !store.recent.isEmpty { chipSection("Recent", Array(store.recent.prefix(8))) }
+            HStack(spacing: 44) {
+                stat(library.counts[.core] ?? 0, "hand-checked")
+                stat(library.counts[.hgnc] ?? 0, "human genes")
+                stat(library.counts[.adam] ?? 0, "from MEDLINE")
+            }
+            .padding(.top, 6)
+            Text("Case, hyphens and Greek letters are ignored: tnfa, TNF-α and TNF alpha find the same entry.")
+                .font(.callout)
+                .foregroundStyle(.tertiary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 44)
+    }
+
+    private func chipSection(_ title: String, _ items: [String]) -> some View {
+        VStack(spacing: 10) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            SuggestionGrid(items: items) { model.lookupQuery = $0 }
+                .frame(maxWidth: 520)
+        }
+    }
+
+    private func stat(_ n: Int, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(n.formatted()).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private var noMatch: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "questionmark.circle")
+                .font(.system(size: 40, weight: .light))
+                .foregroundStyle(.tertiary)
+            Text("No Match for “\(query)”").font(Theme.display(26))
+            Text(library.fuzzy(query).isEmpty ? "Try the full term instead, or add it to your entries."
+                                               : "Did you mean one of these?")
+                .foregroundStyle(.secondary)
+            SuggestionGrid(items: library.fuzzy(query)) { model.lookupQuery = $0 }
+                .frame(maxWidth: 520)
+            AskClaudeView(abbr: query)
+            HStack {
+                Button("Search as a Full Term") {
+                    model.reverseQuery = query
+                    model.section = .reverse
                 }
-            } else {
-                let meanings = Set(hits.map(\.lowerLong)).count
-                let prefix = library.prefixMatches(query, limit: 30)
-                List {
-                    Section {
-                        ForEach(hits.prefix(300)) { EntryRow(entry: $0) }
-                    } header: {
-                        Text(meanings == 1 ? "1 meaning" : "\(meanings) meanings — the context decides which one")
-                    }
-                    if !prefix.isEmpty {
-                        Section("Starts with “\(query)”") {
-                            SuggestionGrid(items: prefix) { model.lookupQuery = $0 }
-                                .padding(.vertical, 4)
-                        }
-                    }
+                Button("Add to My Entries…") {
+                    model.newEntryAbbr = query
+                    model.section = .mine
                 }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 40)
+    }
+
+    private func results(_ hits: [Entry]) -> some View {
+        let meanings = Set(hits.map(\.lowerLong)).count
+        let prefix = library.prefixMatches(query, limit: 30)
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(hits[0].abbr)
+                    .font(Theme.display(42))
+                    .textSelection(.enabled)
+                Text(meanings == 1 ? "1 meaning" : "\(meanings) meanings — the context decides which one")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+            ForEach(hits.prefix(300)) { EntryRow(entry: $0, showAbbr: false) }
+            if !prefix.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Starts with “\(query)”").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    SuggestionGrid(items: prefix) { model.lookupQuery = $0 }
+                }
+                .padding(.top, 14)
             }
         }
     }
@@ -362,34 +546,51 @@ struct ReverseView: View {
     @State private var hits: [Entry] = []
 
     var body: some View {
-        VStack(spacing: 0) {
-            SearchField(text: $model.reverseQuery, prompt: "Full term, English or German — e.g. long-term potentiation, Blut-Hirn-Schranke")
-                .padding(16)
-            Divider()
-            Group {
-            if model.reverseQuery.trimmingCharacters(in: .whitespaces).count < 3 {
-                ContentUnavailableView("Find the Abbreviation for a Term", systemImage: "text.magnifyingglass",
-                                       description: Text("Every word you type must appear in the term. Exact matches come first, then the hand-checked list, then the most frequent MEDLINE abbreviations."))
-            } else if hits.isEmpty {
-                ContentUnavailableView.search(text: model.reverseQuery)
-            } else {
-                List {
-                    Section(total > hits.count ? "\(total.formatted()) matches · top \(hits.count) shown" : "\(total) matches") {
-                        ForEach(hits) { EntryRow(entry: $0) }
-                    }
-                }
-            }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ScrollView {
+            Column { content }
+                .padding(.bottom, 32)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle("Find Abbreviation")
+        .softTopEdge()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Column {
+                SearchField(text: $model.reverseQuery, prompt: "Full term, English or German — e.g. long-term potentiation, Blut-Hirn-Schranke")
+                    .padding(.vertical, 10)
+            }
+            .barBeforeGlass()
+        }
         .task(id: "\(model.reverseQuery)|\(library.revision)") {
             try? await Task.sleep(for: .milliseconds(150))
             if Task.isCancelled { return }
             let r = library.reverse(model.reverseQuery)
             total = r.total
             hits = r.hits
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if model.reverseQuery.trimmingCharacters(in: .whitespaces).count < 3 {
+            VStack(spacing: 14) {
+                Image(systemName: "text.magnifyingglass")
+                    .font(.system(size: 44, weight: .light))
+                    .foregroundStyle(.tertiary)
+                Text("Find the Abbreviation for a Term").font(Theme.display(28))
+                Text("Every word you type must appear in the term. Exact matches come first, then the hand-checked list, then the most frequent MEDLINE abbreviations.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 480)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 70)
+        } else if hits.isEmpty {
+            ContentUnavailableView.search(text: model.reverseQuery).padding(.top, 40)
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(total > hits.count ? "\(total.formatted()) matches · top \(hits.count) shown" : "\(total) matches")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 8)
+                ForEach(hits) { EntryRow(entry: $0) }
+            }
         }
     }
 }
@@ -446,13 +647,12 @@ struct ExpandView: View {
 
             glossary.frame(minWidth: 300, idealWidth: 360)
         }
-        .navigationTitle("Expand Text")
     }
 
     private var legend: some View {
         HStack(spacing: 14) {
             LegendDot(color: .green, label: "Defined in your text")
-            LegendDot(color: .accentColor, label: "Checked list, your entries, genes")
+            LegendDot(color: Theme.accent, label: "Checked list, your entries, genes")
             LegendDot(color: .orange, label: "MEDLINE guess — check it")
         }
         .font(.caption)
@@ -461,7 +661,7 @@ struct ExpandView: View {
 
     private func color(for t: ExpandToken) -> Color {
         if t.local { return .green }
-        return result.chosen(t.key).entry?.source == .adam ? .orange : .accentColor
+        return result.chosen(t.key).entry?.source == .adam ? .orange : Theme.accent
     }
 
     private var highlighted: AttributedString {
