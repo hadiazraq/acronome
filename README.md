@@ -33,6 +33,8 @@ Biomedical papers are dense with abbreviations, and many are ambiguous: *PD* is 
 
 <p align="center"><img src="docs/lookup.png" width="49%" alt="Look Up window"> <img src="docs/expand-text.png" width="49%" alt="Expand Text"></p>
 
+<p align="center"><img src="docs/iphone-lookup.png" width="24%" alt="Acronome on iPhone: Lookup"> <img src="docs/iphone-expand.png" width="24%" alt="Acronome on iPhone: Expand Text"> <img src="docs/iphone-cards.png" width="24%" alt="Acronome on iPhone: flashcards"></p>
+
 ## Install
 
 ### Mac
