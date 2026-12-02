@@ -5,11 +5,13 @@
 <h1 align="center">Acronome</h1>
 
 <p align="center"><b>The abbreviations of the life sciences, one shortcut away.</b><br>
-A native macOS and iPhone app for students and researchers who keep running into <i>LTP</i>, <i>NMDAR</i>, <i>RT-qPCR</i> and <i>PD</i> (all 28 meanings of it) while reading papers.</p>
+A native macOS and iPhone app, with Android and Windows versions, for students and researchers who keep running into <i>LTP</i>, <i>NMDAR</i>, <i>RT-qPCR</i> and <i>PD</i> (all 28 meanings of it) while reading papers.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
   <img src="https://img.shields.io/badge/iOS-17%2B-black" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Android-8%2B-3DDC84" alt="Android 8+">
+  <img src="https://img.shields.io/badge/Windows-preview-0078D4" alt="Windows (preview)">
   <img src="https://img.shields.io/badge/Swift-5.9%2B-orange" alt="Swift 5.9+">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
 </p>
@@ -54,6 +56,33 @@ The same database and your own entries in a native SwiftUI app.
 <td valign="top"><b>Cards.</b> Flashcards with spaced repetition (Leitner boxes): reveal the answer, then grade it Again, Hard, Good or Easy.</td>
 </tr>
 </table>
+
+### On Android
+
+The same database, entries and AI assistants in a Kotlin Multiplatform app that follows the look of the Mac and iPhone apps. Source: [hadiazraq/acronome-kmp](https://github.com/hadiazraq/acronome-kmp).
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="docs/android-lookup.png" alt="Android Lookup showing the meanings of PD"></td>
+<td width="33%" align="center"><img src="docs/android-detail.png" alt="Android result card for Parkinson's disease"></td>
+<td width="33%" align="center"><img src="docs/android-dark.png" alt="Android Lookup in dark mode"></td>
+</tr>
+<tr>
+<td valign="top"><b>Lookup.</b> Every meaning of an abbreviation, ranked by use, with its source. Search by abbreviation or term and filter by field.</td>
+<td valign="top"><b>Result card.</b> Fields, definition, German term, how often the meaning is used in MEDLINE, links to MeSH and PubMed, and one tap for an AI explanation, copy or a flashcard.</td>
+<td valign="top"><b>Dark mode.</b> The same teal accent and quiet cards in light and dark.</td>
+</tr>
+</table>
+
+### On Windows (preview)
+
+The same app as a desktop version with a quick panel behind a global shortcut (default **Ctrl+Alt+Space**), a tray icon, and a two-pane Expand view. The Windows build is a **preview that has not been tested on Windows yet**; these screenshots were taken on a Mac.
+
+<p align="center"><img src="docs/desktop-lookup.png" width="720" alt="Desktop Lookup showing the 28 meanings of PD"></p>
+
+<p align="center"><img src="docs/desktop-expand.png" width="720" alt="Desktop Expand with highlighted abbreviations and a glossary"></p>
+
+<p align="center"><img src="docs/desktop-quick-panel.png" width="640" alt="Desktop quick panel looking up VTA"></p>
 
 ### Also in both apps
 
@@ -101,6 +130,10 @@ open Acronome.xcodeproj  # choose your Team under Signing & Capabilities, select
 ```
 
 Free-account builds expire after 7 days and must be reinstalled. On first launch, trust the developer under **Settings → General → VPN & Device Management**. The MEDLINE layer must be built first (`./build.sh` on the Mac, or `python3 scripts/fetch_data.py`); without it the iPhone app has about 28,000 entries. Claude Code isn't available on iOS, so AI assistance there uses an API key.
+
+### Android and Windows
+
+The Android and Windows apps live in their own repository, [**hadiazraq/acronome-kmp**](https://github.com/hadiazraq/acronome-kmp): Kotlin Multiplatform, with the same data, search logic and look. Build the MEDLINE layer here first (`python3 scripts/fetch_data.py`), then follow that repository's README. Android needs the Android SDK; the Windows installer is built on a Windows machine or on GitHub Actions. The Windows app is a preview.
 
 ## Use
 
