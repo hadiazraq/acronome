@@ -133,7 +133,7 @@ Free-account builds expire after 7 days and must be reinstalled. On first launch
 
 ### Android and Windows
 
-The Android and Windows apps live in their own repository, [**hadiazraq/acronome-kmp**](https://github.com/hadiazraq/acronome-kmp): Kotlin Multiplatform, with the same data, search logic and look. Build the MEDLINE layer here first (`python3 scripts/fetch_data.py`), then follow that repository's README. Android needs the Android SDK; the Windows installer is built on a Windows machine or on GitHub Actions. The Windows app is a preview.
+The Android and Windows apps live in their own repository, [**hadiazraq/acronome-kmp**](https://github.com/hadiazraq/acronome-kmp): Kotlin Multiplatform, with the same data, search logic and look. Ready-made **Lite** builds (without the GPL MEDLINE layer) are on its [Releases page](https://github.com/hadiazraq/acronome-kmp/releases/latest): [Android APK](https://github.com/hadiazraq/acronome-kmp/releases/latest/download/Acronome-android-lite.apk) and [Windows installer (preview)](https://github.com/hadiazraq/acronome-kmp/releases/latest/download/Acronome-windows-lite.msi). Build the MEDLINE layer here first (`python3 scripts/fetch_data.py`), then follow that repository's README. Android needs the Android SDK; the Windows installer is built on a Windows machine or on GitHub Actions. The Windows app is a preview.
 
 ## Use
 
