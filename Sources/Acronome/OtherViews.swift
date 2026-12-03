@@ -495,6 +495,8 @@ struct SourcesView: View {
                            ? "Not installed. It adds tens of thousands of abbreviation meanings from MEDLINE, with how often each is used. It is GPL-licensed data, so it is not part of the app: it is downloaded to this Mac only when you ask (\(Medline.sizeLabel))."
                            : "Abbreviation–meaning pairs extracted automatically from MEDLINE abstracts (2006 baseline), kept if defined at least 10 times. Precision is 97.4 % overall, but newer terms are missing and the field labels are keyword guesses. The percentage shows how common a meaning is, not which one your paper means.")
                 MedlineControls()
+                Text("Updates").font(.headline).padding(.top, 6)
+                UpdateControls()
                 Text("How Expand Text works").font(.headline).padding(.top, 6)
                 Text("Abbreviations your text defines itself, such as “long-term potentiation (LTP)”, are found first and always win. For the rest, the meaning is pre-selected from the other abbreviations and words in the text; you can change it in the glossary. Gene symbols are only matched with exact capitalisation.")
                 Text("About").font(.headline).padding(.top, 6)

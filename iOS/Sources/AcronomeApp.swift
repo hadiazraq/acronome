@@ -34,6 +34,7 @@ struct AcronomeApp: App {
 }
 
 struct RootView: View {
+    @ObservedObject private var updater = Updater.shared
     var body: some View {
         TabView {
             LookupView().tabItem { Label("Lookup", systemImage: "magnifyingglass") }
@@ -41,6 +42,13 @@ struct RootView: View {
             CardsView().tabItem { Label("Cards", systemImage: "rectangle.stack") }
             MineView().tabItem { Label("Mine", systemImage: "bookmark") }
             SettingsView().tabItem { Label("Settings", systemImage: "gearshape") }
+        }
+        .task { updater.check(manual: false) }
+        .alert("Update available", isPresented: Binding(get: { updater.announce != nil }, set: { if !$0 { updater.announce = nil } }), presenting: updater.announce) { info in
+            Button("Download") { updater.install() }
+            Button("Later", role: .cancel) {}
+        } message: { info in
+            Text("Acronome \(info.version) is available. Open the downloaded file in AltStore to install it.")
         }
     }
 }

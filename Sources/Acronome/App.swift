@@ -103,6 +103,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel.shared
         model.registerHotKey()
         if UserDefaults.standard.bool(forKey: "openWindowAtLaunch") { model.showMain() }
+        Updater.shared.check(manual: false)
+        UpdatePrompt.watch()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -128,6 +130,12 @@ struct AcronomeApp: App {
                 .environmentObject(AppModel.shared.claude)
         }
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    Updater.shared.check(manual: true)
+                    AppModel.shared.showMain(section: .sources)
+                }
+            }
             CommandGroup(replacing: .newItem) {
                 Button("Acronome Window") { AppModel.shared.showMain() }
                     .keyboardShortcut("0", modifiers: .command)
@@ -144,6 +152,7 @@ struct MenuBarContent: View {
         Button("Quick Look Up (\(HotKeyPreset.current.label))") { AppModel.shared.quick.show() }
         Button("Open Acronome") { AppModel.shared.showMain() }
         Divider()
+        Button("Check for Updates…") { Updater.shared.check(manual: true); AppModel.shared.showMain(section: .sources) }
         SettingsLink { Text("Settings…") }
             .keyboardShortcut(",", modifiers: .command)
         Divider()
@@ -189,6 +198,7 @@ struct SettingsView: View {
                 Toggle("Show in menu bar", isOn: $showMenuBar)
                 Toggle("Open the main window at launch", isOn: $openAtLaunch)
             }
+            Section("Updates") { UpdateControls() }
             ClaudeSettingsSection()
         }
         .formStyle(.grouped)

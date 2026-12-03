@@ -94,7 +94,9 @@ The same app as a desktop version with a quick panel behind a global shortcut (d
 
 ### Mac
 
-Acronome is distributed as source. It builds in about a minute and has no third-party dependencies.
+**Ready-made:** download [`Acronome-mac.zip`](https://github.com/hadiazraq/acronome/releases/latest/download/Acronome-mac.zip) from the Releases page, unzip it and move `Acronome.app` to Applications. The app is signed ad hoc, not notarised, so the first time, right-click it and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Acronome.app`). It starts with about 28,000 entries; the MEDLINE layer is an optional download inside the app. After that, the app updates itself (see [Updates](#updates)).
+
+**From source:** Acronome can also be built from source. It builds in about a minute and has no third-party dependencies.
 
 **Requirements:** macOS 14 or later; Xcode or the Command Line Tools (`xcode-select --install`); Python 3 (included with the Command Line Tools).
 
@@ -121,7 +123,9 @@ Builds made on your own Mac open without Gatekeeper warnings.
 
 ### iPhone
 
-The iPhone app is also built from source, with your own free Apple ID (a *Personal Team* in Xcode). Requires iOS 17 or later, Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+**Ready-made:** [`Acronome-iPhone.ipa`](https://github.com/hadiazraq/acronome/releases/latest/download/Acronome-iPhone.ipa) is an unsigned build for sideloading with [AltStore](https://altstore.io) or AltServer, which sign it with your own Apple ID (free accounts expire after 7 days and need refreshing). An iPhone app can't replace itself, so for updates it shows a notice and downloads the new `.ipa` for you to open in AltStore.
+
+**From source:** the iPhone app can also be built from source, with your own free Apple ID (a *Personal Team* in Xcode). Requires iOS 17 or later, Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
 cd iOS
@@ -130,6 +134,10 @@ open Acronome.xcodeproj  # choose your Team under Signing & Capabilities, select
 ```
 
 Free-account builds expire after 7 days and must be reinstalled. On first launch, trust the developer under **Settings → General → VPN & Device Management**. The MEDLINE layer must be built first (`./build.sh` on the Mac, or `python3 scripts/fetch_data.py`); without it the iPhone app has about 28,000 entries. Claude Code isn't available on iOS, so AI assistance there uses an API key.
+
+### Updates
+
+The Mac and iPhone apps check this repository's latest GitHub release when they open (switch it off in Settings) and have a **Check for Updates…** button. On the Mac, *Install* downloads `Acronome-mac.zip`, checks its SHA-256 against the value GitHub computed for the release, checks that it is the same app (bundle identifier, newer version, valid signature), then replaces itself and restarts; it never replaces the app while it is running and puts the old copy back if the swap fails. If the app isn't in a folder you can write to, it tells you instead. Android and Windows do the same through the other repository (below).
 
 ### Android and Windows
 

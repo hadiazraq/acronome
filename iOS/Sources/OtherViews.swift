@@ -334,6 +334,7 @@ struct SettingsView: View {
                         Text("Adds abbreviations mined from MEDLINE, with how often each meaning is used. It is GPL-licensed, so it is not part of the app: it is downloaded to this iPhone only when you ask (\(Medline.sizeLabel)).")
                     }
                 }
+                Section("Updates") { UpdateControls() }
                 Section("About") {
                     Text("Acronome — created by Hadi Azraq. Open source under the MIT licence. MEDLINE abbreviations come from ADAM (GPL) and gene symbols from HGNC (CC0); both are built locally and not redistributed.")
                         .font(.footnote).foregroundStyle(.secondary)
