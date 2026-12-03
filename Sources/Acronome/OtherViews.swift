@@ -492,8 +492,9 @@ struct SourcesView: View {
                        text: "Approved human gene symbols (protein-coding and named non-coding RNA) with previous symbols, aliases and chromosome location. HGNC data, CC0. Aliases aren’t unique: one alias can belong to several genes.")
                 source("MEDLINE (ADAM)", count: library.counts[.adam] ?? 0,
                        text: (library.counts[.adam] ?? 0) == 0
-                           ? "Not installed. Run scripts/fetch_data.py (build.sh does this automatically) to download it; it adds about 34,000 abbreviation meanings from MEDLINE."
+                           ? "Not installed. It adds tens of thousands of abbreviation meanings from MEDLINE, with how often each is used. It is GPL-licensed data, so it is not part of the app: it is downloaded to this Mac only when you ask (\(Medline.sizeLabel))."
                            : "Abbreviation–meaning pairs extracted automatically from MEDLINE abstracts (2006 baseline), kept if defined at least 10 times. Precision is 97.4 % overall, but newer terms are missing and the field labels are keyword guesses. The percentage shows how common a meaning is, not which one your paper means.")
+                MedlineControls()
                 Text("How Expand Text works").font(.headline).padding(.top, 6)
                 Text("Abbreviations your text defines itself, such as “long-term potentiation (LTP)”, are found first and always win. For the rest, the meaning is pre-selected from the other abbreviations and words in the text; you can change it in the glossary. Gene symbols are only matched with exact capitalisation.")
                 Text("About").font(.headline).padding(.top, 6)
@@ -520,5 +521,53 @@ struct SourcesView: View {
             }
             Text(text).foregroundStyle(.secondary)
         }
+    }
+}
+
+// MARK: - MEDLINE download
+
+@MainActor
+struct MedlineControls: View {
+    @EnvironmentObject private var library: Library
+    @State private var confirm = false
+
+    var body: some View {
+        if library.medlineBundled {
+            Text("The MEDLINE layer is included in this build.").font(.callout).foregroundStyle(.secondary)
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                switch library.medlineStatus {
+                case .downloading(let f):
+                    if let f { ProgressView(value: f) } else { ProgressView() }
+                    Text("Downloading…").font(.callout).foregroundStyle(.secondary)
+                case .converting:
+                    ProgressView()
+                    Text("Checking and building the layer…").font(.callout).foregroundStyle(.secondary)
+                case .failed(let message):
+                    Text(message).font(.callout).foregroundStyle(.red)
+                case .idle: EmptyView()
+                }
+                HStack {
+                    if library.medlineInstalled {
+                        Button("Remove MEDLINE layer") { library.removeMedline() }
+                    } else {
+                        Button(library.medlineStatus == .idle ? "Download MEDLINE layer" : "Try again") { confirm = true }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    if let u = URL(string: "https://doi.org/10.1093/bioinformatics/btl480") { Link("About ADAM", destination: u) }
+                }
+                .disabled(isBusy)
+            }
+            .confirmationDialog("Download the MEDLINE layer?", isPresented: $confirm) {
+                Button("Download (\(Medline.sizeLabel))") { library.installMedline() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Acronome will download the ADAM abbreviation database from GitHub, check it against a fixed checksum and build the layer on this device. ADAM is published under the GNU GPL by Zhou, Torvik & Smalheiser (2006) and the Medical Abbreviation Meta-Inventory; it stays separate from the app and is not redistributed by it. Nothing about you is sent.")
+            }
+        }
+    }
+
+    private var isBusy: Bool {
+        switch library.medlineStatus { case .downloading, .converting: return true; default: return false }
     }
 }

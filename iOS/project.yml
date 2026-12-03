@@ -17,6 +17,7 @@ targets:
       - path: Sources
       - path: Assets.xcassets
       - path: ../Sources/Acronome/Library.swift
+      - path: ../Sources/Acronome/Medline.swift
       - path: ../Sources/Acronome/UserStore.swift
       - path: ../Sources/Acronome/Expander.swift
       - path: ../Sources/Acronome/ClaudeCore.swift

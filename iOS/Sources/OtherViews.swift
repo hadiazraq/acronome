@@ -327,6 +327,13 @@ struct SettingsView: View {
                         HStack { Text(s.longLabel); Spacer(); Text((library.counts[s] ?? 0).formatted()).foregroundStyle(.secondary) }
                     }
                 }
+                if !library.medlineBundled {
+                    Section {
+                        MedlineControls()
+                    } header: { Text("MEDLINE layer") } footer: {
+                        Text("Adds abbreviations mined from MEDLINE, with how often each meaning is used. It is GPL-licensed, so it is not part of the app: it is downloaded to this iPhone only when you ask (\(Medline.sizeLabel)).")
+                    }
+                }
                 Section("About") {
                     Text("Acronome — created by Hadi Azraq. Open source under the MIT licence. MEDLINE abbreviations come from ADAM (GPL) and gene symbols from HGNC (CC0); both are built locally and not redistributed.")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -335,5 +342,45 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
         }
+    }
+}
+
+// MARK: - MEDLINE download
+
+@MainActor
+struct MedlineControls: View {
+    @EnvironmentObject private var library: Library
+    @State private var confirm = false
+
+    private var isBusy: Bool {
+        switch library.medlineStatus { case .downloading, .converting: return true; default: return false }
+    }
+
+    var body: some View {
+        switch library.medlineStatus {
+        case .downloading(let f):
+            VStack(alignment: .leading, spacing: 6) {
+                if let f { ProgressView(value: f) } else { ProgressView() }
+                Text("Downloading…").font(.footnote).foregroundStyle(.secondary)
+            }
+        case .converting:
+            HStack { Text("Checking and building the layer…"); Spacer(); ProgressView() }
+        case .failed(let message):
+            Text(message).font(.footnote).foregroundStyle(.red)
+        case .idle: EmptyView()
+        }
+        if library.medlineInstalled {
+            Button("Remove MEDLINE layer", role: .destructive) { library.removeMedline() }.disabled(isBusy)
+        } else {
+            Button(library.medlineStatus == .idle ? "Download MEDLINE layer" : "Try again") { confirm = true }
+                .disabled(isBusy)
+                .confirmationDialog("Download the MEDLINE layer?", isPresented: $confirm, titleVisibility: .visible) {
+                    Button("Download (\(Medline.sizeLabel))") { library.installMedline() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Acronome will download the ADAM abbreviation database from GitHub, check it against a fixed checksum and build the layer on this iPhone. ADAM is published under the GNU GPL by Zhou, Torvik & Smalheiser (2006); it stays separate from the app and is not redistributed by it. Nothing about you is sent.")
+                }
+        }
+        Link("About ADAM", destination: URL(string: "https://doi.org/10.1093/bioinformatics/btl480")!)
     }
 }

@@ -165,6 +165,8 @@ final class Library: ObservableObject {
     @Published private(set) var isLoaded = false
     @Published private(set) var revision = 0
     @Published private(set) var counts: [Source: Int] = [:]
+    /// Progress of the optional MEDLINE download (see Medline.swift).
+    @Published var medlineStatus: MedlineStatus = .idle
 
     private(set) var base: [Entry] = []
     private var keyIndex: [String: [Int]] = [:]
@@ -204,6 +206,20 @@ final class Library: ObservableObject {
         revision += 1
     }
 
+    /// True when the app bundle itself contains the MEDLINE layer (developer builds); the download isn't offered then.
+    nonisolated static var medlineBundled: Bool { ResourceLocator.url("adam") != nil }
+    var medlineBundled: Bool { Library.medlineBundled }
+    /// True when the layer was downloaded into the app's support folder.
+    var medlineInstalled: Bool { !medlineBundled && FileManager.default.fileExists(atPath: Medline.installedURL.path) && (counts[.adam] ?? 0) > 0 }
+
+    /// The bundled layer if there is one, else the one the user downloaded.
+    nonisolated static func loadAdamRows() -> [[Any]] {
+        if medlineBundled { return loadRows("adam") }
+        guard let data = try? Data(contentsOf: Medline.installedURL),
+              let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[Any]] else { return [] }
+        return rows
+    }
+
     nonisolated static func loadRows(_ name: String) -> [[Any]] {
         guard let url = ResourceLocator.url(name),
               let data = try? Data(contentsOf: url),
@@ -226,7 +242,7 @@ final class Library: ObservableObject {
         for (i, e) in entries.enumerated() { senseIndex[senseKey(e.abbr, e.long)] = i }
 
         var totals: [String: Int] = [:]
-        for row in loadRows("adam") {
+        for row in loadAdamRows() {
             guard row.count >= 5, let a = row[0] as? String, let l = row[1] as? String else { continue }
             let n = (row[3] as? Int) ?? 0
             let k = norm(a)

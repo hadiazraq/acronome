@@ -133,7 +133,7 @@ Free-account builds expire after 7 days and must be reinstalled. On first launch
 
 ### Android and Windows
 
-The Android and Windows apps live in their own repository, [**hadiazraq/acronome-kmp**](https://github.com/hadiazraq/acronome-kmp): Kotlin Multiplatform, with the same data, search logic and look. Ready-made **Lite** builds (without the GPL MEDLINE layer) are on its [Releases page](https://github.com/hadiazraq/acronome-kmp/releases/latest): [Android APK](https://github.com/hadiazraq/acronome-kmp/releases/latest/download/Acronome-android-lite.apk) and [Windows installer (preview)](https://github.com/hadiazraq/acronome-kmp/releases/latest/download/Acronome-windows-lite.msi). Build the MEDLINE layer here first (`python3 scripts/fetch_data.py`), then follow that repository's README. Android needs the Android SDK; the Windows installer is built on a Windows machine or on GitHub Actions. The Windows app is a preview.
+The Android and Windows apps live in their own repository, [**hadiazraq/acronome-kmp**](https://github.com/hadiazraq/acronome-kmp): Kotlin Multiplatform, with the same data, search logic and look. Ready-made builds (without the GPL MEDLINE layer, which you can download inside the app) are on its [Releases page](https://github.com/hadiazraq/acronome-kmp/releases/latest): [Android APK](https://github.com/hadiazraq/acronome-kmp/releases/latest/download/Acronome-android.apk) and [Windows installer (preview)](https://github.com/hadiazraq/acronome-kmp/releases/latest/download/Acronome-windows.msi). To build them yourself, follow that repository's README. Android needs the Android SDK; the Windows installer is built on a Windows machine or on GitHub Actions. The Windows app is a preview.
 
 ## Use
 
@@ -164,9 +164,9 @@ Press **Test Connection** to check it works. The assistant is called only when y
 |---|---|---|---|
 | Hand-checked | 558 (333 with German terms) | Written for Acronome: molecular and cell biology, genetics, neuroscience, immunology, methods, imaging and electrophysiology, statistics, pharmacology, physiology, dentistry. MIT | ✅ `Resources/data/core.json` |
 | Human genes | 27,065 | [HGNC](https://www.genenames.org) approved symbols with aliases. CC0 | ✅ `Resources/data/hgnc.json` |
-| MEDLINE | ~34,600 | [ADAM](https://doi.org/10.1093/bioinformatics/btl480): abbreviation–meaning pairs mined from MEDLINE abstracts (2006 baseline), defined at least 10 times. **GPL** | ❌ built locally by `scripts/fetch_data.py` |
+| MEDLINE | ~34,600 | [ADAM](https://doi.org/10.1093/bioinformatics/btl480): abbreviation–meaning pairs mined from MEDLINE abstracts (2006 baseline), defined at least 10 times. **GPL** | ❌ downloaded on your device (in the app: Sources / Settings → Download MEDLINE layer, or `scripts/fetch_data.py`) |
 
-The MEDLINE layer is GPL-licensed, so it is **not redistributed here**. `scripts/fetch_data.py` downloads it from the [Medical Abbreviation and Acronym Meta-Inventory](https://github.com/lisavirginia/clinical-abbreviations), pinned to one commit and checked against a SHA-256 hash, and converts it on your machine. Its field tags (Neuroscience, Immunology …) are keyword guesses, and they are labelled as such in the app.
+The MEDLINE layer is GPL-licensed, so it is **not redistributed here**. The apps (and `scripts/fetch_data.py`) download it from the [Medical Abbreviation and Acronym Meta-Inventory](https://github.com/lisavirginia/clinical-abbreviations), pinned to one commit and checked against a SHA-256 hash, and convert it on your device; in the Mac and iPhone apps this is the **Download MEDLINE layer** button (Sources on the Mac, Settings on the iPhone), also available after you installed a build without it. Its field tags (Neuroscience, Immunology …) are keyword guesses, and they are labelled as such in the app.
 
 Refresh the gene layer with `python3 scripts/fetch_data.py --hgnc`.
 
