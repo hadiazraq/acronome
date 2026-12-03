@@ -150,7 +150,9 @@ func lfnorm(_ s: String) -> String {
 enum ResourceLocator {
     static func url(_ name: String) -> URL? {
         if let u = Bundle.main.url(forResource: name, withExtension: "json") { return u }
-        // `swift run` during development: Resources/data next to Package.swift
+        // `swift run` during development: Resources/data next to Package.swift.
+        // A built .app must not read the source tree, or it would pick up data that is not part of the build.
+        if Bundle.main.bundlePath.hasSuffix(".app") { return nil }
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let dev = root.appendingPathComponent("Resources/data/\(name).json")
