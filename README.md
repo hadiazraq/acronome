@@ -123,7 +123,7 @@ Builds made on your own Mac open without Gatekeeper warnings.
 
 ### iPhone
 
-**Ready-made:** [`Acronome-iPhone.ipa`](https://github.com/hadiazraq/acronome/releases/latest/download/Acronome-iPhone.ipa) is an unsigned build for sideloading with [AltStore](https://altstore.io) or AltServer, which sign it with your own Apple ID (free accounts expire after 7 days and need refreshing). An iPhone app can't replace itself, so for updates it shows a notice and downloads the new `.ipa` for you to open in AltStore.
+**Ready-made:** [`Acronome-iPhone.ipa`](https://github.com/hadiazraq/acronome/releases/latest/download/Acronome-iPhone.ipa) is an unsigned build for sideloading with [AltStore](https://altstore.io) or AltServer, which sign it with your own Apple ID (free accounts expire after 7 days and need refreshing). Install it from inside AltStore (My Apps → **+**, or *Open in AltStore* from the download) so AltStore can refresh it; an app put on the phone with AltServer's *Sideload .ipa…* is not listed in AltStore and has to be re-sideloaded by hand. An iPhone app can't replace itself, so for updates it shows a notice and downloads the new `.ipa` for you to open in AltStore.
 
 **From source:** the iPhone app can also be built from source, with your own free Apple ID (a *Personal Team* in Xcode). Requires iOS 17 or later, Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
